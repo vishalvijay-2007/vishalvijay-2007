@@ -4,9 +4,6 @@ name: Build Profile
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "vishalvijay-2007-main/profile.json"
-      - "vishalvijay-2007-main/build.py"
 
 permissions:
   contents: write
