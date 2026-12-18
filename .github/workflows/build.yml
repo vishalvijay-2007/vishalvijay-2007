@@ -1,0 +1,44 @@
+
+name: Build Profile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "vishalvijay-2007-main/profile.json"
+      - "vishalvijay-2007-main/build.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate profile
+        working-directory: vishalvijay-2007-main
+        run: python build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update profile README
+        run: |
+          cp vishalvijay-2007-main/README.md README.md
+          sed -i 's|src="assets/|src="vishalvijay-2007-main/assets/|g' README.md
+
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md vishalvijay-2007-main/assets/
+          git diff --cached --quiet || git commit -m "Update profile design and activity"
+          git push
